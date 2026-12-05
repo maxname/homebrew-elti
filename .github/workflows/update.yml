@@ -1,0 +1,32 @@
+name: Refresh Elti cask
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/update.py && ruby -c Casks/elti.rb
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: refresh-main
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: |
+          python3 scripts/update.py
+          ruby -c Casks/elti.rb
+          git add Casks/elti.rb
+          git diff --cached --quiet && exit 0
+          git -c user.name='Elti release' -c user.email='github-actions[bot]@users.noreply.github.com' commit -m 'Refresh cask from published Elti release'
+          git push origin HEAD:main
