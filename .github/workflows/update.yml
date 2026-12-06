@@ -12,6 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 scripts/update.py && ruby -c Casks/elti.rb
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: verify
@@ -23,7 +25,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
-      - run: |
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
           python3 scripts/update.py
           ruby -c Casks/elti.rb
           git add Casks/elti.rb
