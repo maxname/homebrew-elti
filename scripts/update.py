@@ -1,10 +1,15 @@
 """Render the universal cask from the public release; never execute release content."""
 import json
+import os
 import re
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
-with urlopen('https://api.github.com/repos/maxname/elti/releases/latest', timeout=30) as response:
+headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
+if token := os.environ.get('GITHUB_TOKEN'):
+    headers['Authorization'] = f'Bearer {token}'
+api_request = Request('https://api.github.com/repos/maxname/elti/releases/latest', headers=headers)
+with urlopen(api_request, timeout=30) as response:
     release = json.load(response)
 tag = release['tag_name']
 if release['draft'] or release['prerelease'] or not re.fullmatch(r'v\d+\.\d+\.\d+', tag):
