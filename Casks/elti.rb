@@ -1,6 +1,6 @@
 cask "elti" do
-  version "0.3.0"
-  sha256 "e28a07ef7fe1f363c72e04aa993f0163d9ccfbeab00bafb5c5ec4c279692aa40"
+  version "0.3.1"
+  sha256 "8598de0e4532d6c491706a05dd819f90d2e8d3a2608876bcb05f45c16bdd3daa"
 
   url "https://github.com/maxname/elti/releases/download/v#{version}/Elti_#{version}_universal.dmg"
   name "Elti"
